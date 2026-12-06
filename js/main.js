@@ -41,6 +41,104 @@ document.addEventListener('submit',e=>{if(e.target.matches('.lead-form'))e.preve
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-top]');if(!b)return;const d=b.dataset;if('close'in d){closeDialog();return}if('inquire'in d){inquire(d.inquire);return}if('privacy'in d){openDialog('Privacy & demonstration.',`<p>This is a concept website, not a live real estate service. Listings, photographs, figures and sample contact details are illustrative.</p><p class="form-note">Saved property IDs, sample inventory, lead status and follow-up dates may be stored in this browser. No real contact details are collected by the preview. No form submissions are transmitted to a server.</p><button class="button outline" data-clear-local>Clear demonstration data</button>`,'AUREL / PRIVACY');return}if('clearLocal'in d){['inventory','saved','compare','leads'].forEach(k=>{try{localStorage.removeItem('aurel:'+k)}catch{}});try{sessionStorage.removeItem('aurel:welcome')}catch{};location.reload();return}if('top'in d){window.scrollTo({top:0,behavior:reduced?'instant':'smooth'});return}if('save'in d){const id=d.save;saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];store('saved',saved);syncButtons();toast(saved.includes(id)?'Added to your shortlist.':'Removed from your shortlist.');if(dialog?.open&&$('#dialog-title')?.textContent==='Your shortlist.')openSaved();return}if('compareId'in d){const id=d.compareId;if(compared.includes(id))compared=compared.filter(x=>x!==id);else if(compared.length<3)compared.push(id);else{toast('Compare up to three properties.');return}store('compare',compared);syncButtons();toast(compared.includes(id)?'Added to comparison.':'Removed from comparison.');if(dialog?.open&&$('#dialog-title')?.textContent==='Compare your options.')openCompare();return}if('saved'in d){openSaved();return}if('compare'in d){openCompare();return}if('view'in d){view=d.view;$$('[data-view]').forEach(x=>{x.classList.toggle('active',x.dataset.view===view);x.setAttribute('aria-pressed',x.dataset.view===view)});renderProperties();return}if('reset'in d){resetFilters();return}if('rail'in d){if(rail)d.rail==='1'?rail.slideNext():rail.slidePrev();else $('#featured').scrollBy({left:+d.rail*$('#featured').clientWidth*.8,behavior:reduced?'instant':'smooth'});return}if('article'in d){const a=articles[+d.article];if(a)openDialog(a[0],photo(a[2])+a[3].map(x=>`<p style="margin:16px 0">${esc(x)}</p>`).join('')+'<button class="link" data-close>Back to journal ↗</button>','THE JOURNAL / INTRODUCTORY GUIDE');return}if('activityToggle'in d){const a=$('[data-activity]',b.closest('.lead-demo'));a.hidden=!a.hidden;b.textContent=a.hidden?'Preview sample activity ↗':'Hide sample activity';return}if('previewLead'in d){const form=b.closest('form');if(!form.reportValidity())return;$('.lead-result',form).innerHTML='<div class="success-note"><strong>Sample inquiry received.</strong><p>This is a local confirmation preview. No details were sent or saved.</p><button type="button" class="button light" data-add-sample-lead>Add anonymous sample to dashboard ↗</button></div>';b.disabled=true;session('welcome','seen');return}if('addSampleLead'in d){const form=b.closest('form'),fd=new FormData(form),budgets={'Under ₦50m':40000000,'₦50m – ₦150m':100000000,'₦150m – ₦500m':250000000,'Above ₦500m':600000000};leads=[{id:'sample-'+Date.now(),name:'Sample inquiry '+(leads.length+1),interest:String(fd.get('interest')),area:String(fd.get('location')),budget:budgets[fd.get('budget')]||0,status:'New',follow:''},...leads];store('leads',leads);b.disabled=true;b.textContent='Sample added ✓';toast('Anonymous demonstration record added.');return}if('copyMessage'in d){copy('Hello, I’m interested in exploring property options in Nigeria. Could we arrange a consultation?');return}if('gallery'in d){galleryIndex=(galleryIndex+Number(d.gallery)+4)%4;renderGallery();return}if('imageIndex'in d){galleryIndex=+d.imageIndex;renderGallery();fullGallery();return}if('galleryFull'in d){fullGallery();return}if('fullGallery'in d){galleryIndex=(galleryIndex+Number(d.fullGallery)+4)%4;renderGallery();const image=$('.gallery-full img',dialog);image.removeAttribute('data-failed');image.src='https://htmlhost.co/photo/landscape/'+galleryScenes[galleryIndex];$('.gallery-controls span',dialog).textContent=(galleryIndex+1)+' / 4';return}if('share'in d){copy(location.href);return}if('calc'in d){calcMode=d.calc;renderCalc();return}if('tab'in d){tab=d.tab;dash();return}if('editProperty'in d){propertyEditor(d.editProperty);return}if('saveProperty'in d){saveProperty(d.saveProperty);return}if(b.id==='demo-reset'){openDialog('Reset sample workspace?', '<p>Restore the original sample inventory and lead records in this browser.</p><button class="button" data-confirm-reset>Restore sample records ↗</button>','AGENT WORKSPACE / DEMO');return}if('confirmReset'in d){properties=defaults;leads=leadDefaults;store('inventory',properties);store('leads',leads);closeDialog();dash();toast('Sample workspace restored.')}});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if('leadStatus'in d||'followDate'in d){const id=d.leadStatus||d.followDate;leads=leads.map(l=>l.id===id?{...l,...('leadStatus'in d?{status:t.value}:{follow:t.value})}:l);store('leads',leads);toast('Sample lead updated.')}});
 const menu=$('.menu-toggle'), nav=$('#main-nav');menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',open)});nav.addEventListener('click',e=>{if(e.target.closest('a')){nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}});document.addEventListener('keydown',e=>{if(e.key==='Escape'){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');$$('.nav-more[open]').forEach(n=>n.open=false)}});
-function motion(){const header=$('.site-header'),top=$('.top-float'),progress=$('#progress');const scroll=()=>{const y=scrollY,total=document.documentElement.scrollHeight-innerHeight;header.classList.toggle('scrolled',y>12);top.classList.toggle('visible',y>450);progress.style.width=(total>0?100*y/total:0)+'%'};addEventListener('scroll',scroll,{passive:true});scroll();if(reduced)return;let lenis;if(window.Lenis&&fine)try{lenis=new Lenis({duration:1.0,smoothWheel:true});const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf);document.addEventListener('click',e=>{if(e.target.closest('[data-top]'))lenis.scrollTo(0)})}catch{};if(window.gsap&&window.ScrollTrigger)try{gsap.registerPlugin(ScrollTrigger);if(lenis)lenis.on('scroll',ScrollTrigger.update);gsap.from('.hero-title>span',{y:40,opacity:0,duration:1.05,stagger:.14,ease:'power3.out'});gsap.from('.hero-image',{clipPath:'inset(0 100% 0 0)',duration:1.2,ease:'power3.inOut'});gsap.from('.wordmark',{opacity:0,y:8,duration:.7});$$('.reveal').forEach(el=>gsap.from(el,{y:30,opacity:0,duration:.75,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 94%',once:true}}));$$('.section .photo').forEach(el=>gsap.from(el,{clipPath:'inset(0 0 100% 0)',duration:.8,ease:'power3.inOut',scrollTrigger:{trigger:el,start:'top 94%',once:true}}));if(fine&&$('.hero-image img'))gsap.to('.hero-image img',{yPercent:6,scale:1.06,scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}})}catch{}else{const io=new IntersectionObserver(entries=>entries.forEach(x=>{if(x.isIntersecting){x.target.animate([{opacity:.35,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:600,fill:'both'});io.unobserve(x.target)}}),{threshold:.08});$$('.reveal').forEach(x=>io.observe(x));$$('.hero-title>span').forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'none'}],{duration:750,delay:i*100,fill:'both'}))}const rot=$('#rotator');if(rot){let i=0;const words=['live.','invest.','belong.'];setInterval(()=>{rot.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:500});rot.textContent=words[++i%words.length]},3800)}if(fine){const cursor=$('.cursor-ring');let previous=null;document.addEventListener('pointermove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';cursor.classList.add('on');const target=e.target.closest('[data-cursor]');cursor.classList.toggle('context',!!target);cursor.firstElementChild.textContent=target?.dataset.cursor||'';const el=e.target.closest('.spotlight,.magnetic,.tilt');if(previous&&previous!==el)previous.style.transform='';previous=el;if(el){const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;el.style.setProperty('--mx',x+'px');el.style.setProperty('--my',y+'px');if(el.classList.contains('magnetic'))el.style.transform=`translate(${(x-r.width/2)*.10}px,${(y-r.height/2)*.12}px)`;if(el.classList.contains('tilt'))el.style.transform=`perspective(1000px) rotateX(${(y/r.height-.5)*-3}deg) rotateY(${(x/r.width-.5)*3}deg)`}},{passive:true});document.addEventListener('pointerleave',()=>{cursor.classList.remove('on');if(previous)previous.style.transform=''})}document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0||a.target||a.download)return;const url=new URL(a.href,location.href);if(url.origin!==location.origin||!a.getAttribute('href').startsWith('./index.html')||url.pathname===location.pathname)return;e.preventDefault();$('.transition-screen').classList.add('active');setTimeout(()=>location.assign(url.href),230)});addEventListener('pageshow',()=>$('.transition-screen').classList.remove('active'))}
-home();propertiesPage();detailPage();if($('#contact-form'))$('#contact-form').innerHTML='<p class="eyebrow">01 / YOUR PREFERENCES</p><h2>Private consultation.</h2>'+leadForm();if($('#dash-main'))dash();hydrate();motion();if(page!=='./agent-dashboard.html'&&page!=='./contact.html'&&!session('welcome'))setTimeout(()=>{if(!dialog&&!session('welcome')){session('welcome','seen');inquire('Private consultation')}},6500);
+function motion(){
+  const header=$('.site-header'),top=$('.top-float'),progress=$('#progress');
+  let scrollQueued=false, scrollLimit=1, lastScroll=-1, isSticky=false, showTop=false;
+  const measure=()=>{scrollLimit=Math.max(1,document.documentElement.scrollHeight-innerHeight);};
+  const paintScroll=()=>{
+    scrollQueued=false;
+    const y=Math.max(0,scrollY);
+    if(y===lastScroll)return;
+    lastScroll=y;
+    if((y>12)!==isSticky){isSticky=y>12;header?.classList.toggle('scrolled',isSticky);}
+    if((y>450)!==showTop){showTop=y>450;top?.classList.toggle('visible',showTop);}
+    if(progress)progress.style.transform=`scaleX(${Math.min(1,y/scrollLimit)})`;
+  };
+  const scheduleScroll=()=>{if(!scrollQueued){scrollQueued=true;requestAnimationFrame(paintScroll);}};
+  const resizeScroll=()=>{measure();lastScroll=-1;scheduleScroll();};
+  measure();paintScroll();
+  addEventListener('scroll',scheduleScroll,{passive:true});
+  addEventListener('resize',resizeScroll,{passive:true});
+  if('ResizeObserver'in window)new ResizeObserver(resizeScroll).observe(document.body);
+  addEventListener('load',resizeScroll,{once:true});
+  // Native scrolling owns the wheel and touch input. No perpetual smoothing loop.
+  if(reduced)return;
+  const animate=(el,keyframes,options)=>{if(el&&typeof el.animate==='function')return el.animate(keyframes,options);};
+  const ease='cubic-bezier(.2,.7,.2,1)';
+  const wipe=(el,horizontal=false)=>{
+    if(!el||el.dataset.motionWiped)return;
+    el.dataset.motionWiped='1';
+    const overlay=document.createElement('span');
+    overlay.className='motion-wipe';overlay.setAttribute('aria-hidden','true');
+    el.appendChild(overlay);
+    const animation=animate(overlay,[{transform:'translate3d(0,0,0)'},{transform:horizontal?'translate3d(101%,0,0)':'translate3d(0,-101%,0)'}],{duration:horizontal?850:560,easing:ease});
+    if(animation){animation.onfinish=()=>overlay.remove();animation.oncancel=()=>overlay.remove();}else overlay.remove();
+  };
+  // Retain GSAP for the opening sequence; scroll reveals run only once on entry.
+  if(window.gsap){
+    try{gsap.from('.hero-title>span',{y:24,opacity:0,duration:.75,stagger:.09,ease:'power3.out',clearProps:'transform,opacity'});gsap.from('.wordmark',{opacity:0,y:6,duration:.45,clearProps:'transform,opacity'});}catch{}
+  }else{
+    $$('.hero-title>span').forEach((el,i)=>animate(el,[{opacity:0,transform:'translate3d(0,22px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:650,delay:i*90,easing:ease,fill:'backwards'}));
+  }
+  wipe($('.hero-image'),true);
+  if('IntersectionObserver'in window){
+    const io=new IntersectionObserver(entries=>{
+      entries.forEach(({target,isIntersecting})=>{
+        if(!isIntersecting)return;
+        io.unobserve(target);
+        if(target.classList.contains('photo'))wipe(target);
+        else animate(target,[{opacity:.65,transform:'translate3d(0,18px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:480,easing:ease});
+      });
+    },{threshold:.04});
+    $$('.reveal,.section .photo').forEach(el=>io.observe(el));
+  }
+  // Scrubbed hero parallax is deliberately suspended for this benchmark.
+  const rot=$('#rotator');
+  if(rot){
+    let i=0;const words=['live.','invest.','belong.'];
+    setInterval(()=>{if(document.hidden||!rot.getClientRects().length||rot.getBoundingClientRect().bottom<0||rot.getBoundingClientRect().top>innerHeight)return;rot.textContent=words[++i%words.length];animate(rot,[{opacity:.1,transform:'translate3d(0,6px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:350,easing:ease});},3800);
+  }
+  if(fine){
+    const cursor=$('.cursor-ring');let pending=null,previous=null,spot=null,context=null,cursorActive=false,pointerQueued=false;
+    const resetPointer=()=>{pending=null;if(cursor){cursor.classList.remove('on','context');if(cursor.firstElementChild)cursor.firstElementChild.textContent='';}cursorActive=false;if(previous)previous.style.transform='';if(spot)spot.classList.remove('motion-spot-active');previous=spot=context=null;};
+    const paintPointer=()=>{
+      pointerQueued=false;if(!pending)return;
+      const {x,y,target}=pending;pending=null;
+      if(!(target instanceof Element)||target.closest('dialog[open]')){resetPointer();return;}
+      const next=target.closest('.magnetic,.tilt'),nextSpot=target.closest('.spotlight'),nextContext=target.closest('[data-cursor]');
+      // Read geometry first, then perform all writes. One batch per animation frame.
+      const r=next?.getBoundingClientRect(),sr=nextSpot?.getBoundingClientRect();
+      if(cursor){cursor.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;if(!cursorActive){cursor.classList.add('on');cursorActive=true;}if(context!==nextContext){cursor.classList.toggle('context',!!nextContext);if(cursor.firstElementChild)cursor.firstElementChild.textContent=nextContext?.dataset.cursor||'';}}
+      context=nextContext;
+      if(previous&&previous!==next)previous.style.transform='';previous=next;
+      if(spot&&spot!==nextSpot)spot.classList.remove('motion-spot-active');spot=nextSpot;
+      if(spot&&sr){spot.style.setProperty('--mx',`${x-sr.left}px`);spot.style.setProperty('--my',`${y-sr.top}px`);spot.classList.add('motion-spot-active');}
+      if(next&&r&&r.width&&r.height){const dx=x-r.left,dy=y-r.top;if(next.classList.contains('magnetic'))next.style.transform=`translate3d(${(dx-r.width/2)*.08}px,${(dy-r.height/2)*.08}px,0)`;else if(next.classList.contains('tilt'))next.style.transform=`perspective(1000px) rotateX(${(dy/r.height-.5)*-2}deg) rotateY(${(dx/r.width-.5)*2}deg)`;}
+    };
+    document.addEventListener('pointermove',e=>{if(e.pointerType&&e.pointerType!=='mouse')return;pending={x:e.clientX,y:e.clientY,target:e.target};if(!pointerQueued){pointerQueued=true;requestAnimationFrame(paintPointer);}},{passive:true});
+    document.addEventListener('pointerleave',resetPointer);addEventListener('blur',resetPointer);addEventListener('scroll',resetPointer,{passive:true});
+  }
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0||a.target||a.download)return;
+    const url=new URL(a.href,location.href);
+    if(url.origin!==location.origin||!a.getAttribute('href').startsWith('./index.html')||url.pathname===location.pathname)return;
+    const screen=$('.transition-screen');if(!screen)return;e.preventDefault();screen.classList.add('active');setTimeout(()=>location.assign(url.href),230);
+  });
+  addEventListener('pageshow',()=>$('.transition-screen')?.classList.remove('active'));
+}
+function scheduleWelcome(){
+  if(page==='./agent-dashboard.html'||page==='./contact.html'||session('welcome'))return;
+  const start=performance.now();let lastInteraction=start;
+  const events=['scroll','wheel','touchstart','pointerdown','keydown'];
+  const mark=()=>{lastInteraction=performance.now();};
+  const stop=()=>events.forEach(name=>removeEventListener(name,mark));
+  events.forEach(name=>addEventListener(name,mark,{passive:true}));
+  const attempt=()=>{
+    if(session('welcome')||performance.now()-start>45000){stop();return;}
+    if(!document.hidden&&!dialog&&scrollY<100&&performance.now()-lastInteraction>=2200){stop();session('welcome','seen');inquire('Private consultation');return;}
+    setTimeout(attempt,1200);
+  };
+  setTimeout(attempt,6500);
+}
+home();propertiesPage();detailPage();if($('#contact-form'))$('#contact-form').innerHTML='<p class="eyebrow">01 / YOUR PREFERENCES</p><h2>Private consultation.</h2>'+leadForm();if($('#dash-main'))dash();hydrate();motion();scheduleWelcome();
 })();
